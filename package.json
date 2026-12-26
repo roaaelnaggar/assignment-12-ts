@@ -1,0 +1,12 @@
+{
+    "name": "kanban-ts",
+    "private": true,
+    "scripts": {
+        "build": "tsc && tailwindcss -i src/input.css -o css/style.css"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4",
+        "tailwindcss": "^4",
+        "typescript": "^5"
+    }
+}

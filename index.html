@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board | Task Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/main.js" defer></script>
+</head>
+<body class="flex min-h-screen flex-col bg-slate-100 text-slate-800">
+
+    <header class="flex items-center justify-between bg-linear-to-r from-[#4f29e8] to-[#8b00f0] px-[9%] py-3.5 text-white">
+        <h1 class="text-2xl font-bold"><i class="fa-solid fa-table-columns"></i> Kanban</h1>
+        <button type="button" class="size-10 cursor-pointer rounded-lg bg-white/20 hover:bg-white/35" id="newBtn" aria-label="New task"><i class="fa-solid fa-plus"></i></button>
+    </header>
+
+    <main class="grid flex-1 grid-cols-3 items-start gap-6 px-[9%] py-8 max-[900px]:grid-cols-1 max-[900px]:p-5">
+        <section class="column min-w-0 rounded-2xl bg-white p-5 shadow" data-status="todo">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-clipboard-list"></i></span>
+                <div>
+                    <h2 class="text-lg font-bold">To Do</h2>
+                    <p class="count text-sm text-slate-500">0 tasks</p>
+                </div>
+            </div>
+            <div class="list flex min-h-60 flex-col gap-3.5 overflow-x-auto"></div>
+        </section>
+        <section class="column min-w-0 rounded-2xl bg-white p-5 shadow" data-status="progress">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-lg bg-amber-50 text-amber-500"><i class="fa-solid fa-spinner"></i></span>
+                <div>
+                    <h2 class="text-lg font-bold">In Progress</h2>
+                    <p class="count text-sm text-slate-500">0 tasks</p>
+                </div>
+            </div>
+            <div class="list flex min-h-60 flex-col gap-3.5 overflow-x-auto"></div>
+        </section>
+        <section class="column min-w-0 rounded-2xl bg-white p-5 shadow" data-status="done">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-lg bg-emerald-50 text-emerald-500"><i class="fa-solid fa-circle-check"></i></span>
+                <div>
+                    <h2 class="text-lg font-bold">Completed</h2>
+                    <p class="count text-sm text-slate-500">0 tasks</p>
+                </div>
+            </div>
+            <div class="list flex min-h-60 flex-col gap-3.5 overflow-x-auto"></div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 p-5 text-center text-sm text-slate-400">Made with <i class="fa-solid fa-heart text-rose-600"></i> by Roaa El-Naggar </footer>
+
+    <div class="pointer-events-none fixed top-4 right-4 rounded-lg bg-emerald-500 px-5 py-3.5 text-white opacity-0 transition-opacity" id="toast" role="status"></div>
+
+    <dialog id="modal" class="m-auto w-[92%] max-w-[460px] rounded-2xl backdrop:bg-slate-900/50">
+        <form id="taskForm" class="flex flex-col gap-2 p-6" novalidate>
+            <div class="mb-2.5 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-lg font-bold">Create New Task</h2>
+                <button type="button" class="cursor-pointer text-slate-400 hover:text-indigo-600" id="closeBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <label for="title" class="text-sm font-bold text-slate-600">Task Title <span class="text-red-600">*</span></label>
+            <input type="text" id="title" name="title" class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 focus:outline-2 focus:outline-indigo-600">
+            <small class="text-red-600 empty:hidden" id="titleError"></small>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-2">
+                    <label for="priority" class="text-sm font-bold text-slate-600">Priority</label>
+                    <select id="priority" name="priority" class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 focus:outline-2 focus:outline-indigo-600">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="date" class="text-sm font-bold text-slate-600">Due Date</label>
+                    <input type="date" id="date" name="date" class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 focus:outline-2 focus:outline-indigo-600">
+                    <small class="text-red-600 empty:hidden" id="dateError"></small>
+                </div>
+            </div>
+
+            <label for="desc" class="text-sm font-bold text-slate-600">Description</label>
+            <textarea id="desc" name="desc" rows="4" maxlength="500" class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 focus:outline-2 focus:outline-indigo-600" placeholder="Add more details about this task..."></textarea>
+            <small id="counter" class="text-right text-slate-400">0/500</small>
+
+            <div class="mt-2.5 flex gap-3">
+                <button type="button" class="flex-1 cursor-pointer rounded-lg py-2.5 font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" id="cancelBtn">Cancel</button>
+                <button type="submit" class="flex-1 cursor-pointer rounded-lg py-2.5 font-bold bg-indigo-600 text-white hover:bg-indigo-700" id="saveBtn">Add Task</button>
+            </div>
+        </form>
+    </dialog>
+
+</body>
+</html>
